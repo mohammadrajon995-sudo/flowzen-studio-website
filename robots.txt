@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://flowzen-studio-website.pages.dev/sitemap.xml
+Sitemap: https://flowzen-studio-website.flowzenstudio-bd.workers.dev/sitemap.xml
