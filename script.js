@@ -1,57 +1,18 @@
-const toggle=document.querySelector('.menu-toggle');
-const nav=document.querySelector('.nav-links');
-if(toggle&&nav){
-  toggle.addEventListener('click',()=>{
-    const open=nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded',String(open));
-    toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');
-  });
-  nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
-    nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');
-    toggle.setAttribute('aria-label','Open navigation');
-  }));
-}
-const year=document.querySelector('#year');
-if(year)year.textContent=new Date().getFullYear();
-
-const dialog=document.querySelector('#detail-dialog');
-const title=document.querySelector('#dialog-title');
-const kicker=document.querySelector('#dialog-kicker');
-const description=document.querySelector('#dialog-description');
-const points=document.querySelector('#dialog-points');
-const cta=document.querySelector('#dialog-cta');
-const details={
-  workflow:{kind:'SERVICE / AUTOMATION',title:'AI Workflow Automation',description:'Connect the tools your team already uses and reduce repetitive work with carefully designed, testable automations.',points:['Map the current process and identify repetitive steps','Connect apps through APIs, webhooks and databases','Add validation, duplicate protection and error handling','Test the workflow and document how it operates']},
-  chatbots:{kind:'SERVICE / AI ASSISTANTS',title:'AI Chatbots & Knowledge Assistants',description:'Build assistants that answer from approved business information, guide customers and hand off uncertain requests safely.',points:['Ground answers in your business knowledge','Add useful fallback and escalation paths','Connect customer channels and internal tools','Test real questions and edge cases']},
-  voice:{kind:'SERVICE / VOICE AUTOMATION',title:'AI Voice Agents',description:'Create voice workflows for enquiries, information collection and appointment requests with clear validation and handoff.',points:['Capture caller details and intent','Check business rules and availability','Connect booking records and notifications','Handle unavailable slots and exceptions']},
-  integration:{kind:'SERVICE / CONNECTED SYSTEMS',title:'API & Tool Integration',description:'Make separate business tools work together through dependable data exchange and clear workflow logic.',points:['Connect REST APIs and webhooks','Transform and validate incoming data','Handle authentication and API errors','Keep records consistent across systems']},
-  systems:{kind:'SERVICE / BUSINESS OPERATIONS',title:'Business Management Systems',description:'Organize leads, customer information and follow-up processes so teams can act with better context.',points:['Structure customer and lead records','Automate reminders and follow-ups','Add duplicate checks and activity history','Create practical handover documentation']},
-  brightcare:{kind:'DEMO PROJECT / VOICE AUTOMATION',title:'BrightCare AI Voice Receptionist',description:'A clinic appointment workflow demonstration built to validate requests, check availability and keep booking records consistent.',points:['Validates patient name, email and phone','Checks clinic hours and appointment availability','Prevents duplicate booking requests','Stores outcomes and sends email notifications']},
-  technova:{kind:'DEMO PROJECT / RAG CHATBOT',title:'TechNova Knowledge-Base Assistant',description:'A retrieval-augmented assistant that answers store-policy questions using a curated knowledge base and a clear fallback.',points:['Uses a Supabase vector knowledge store','Retrieves relevant policy information','Answers shipping, returns and warranty questions','Falls back when the knowledge base has no answer']},
-  support:{kind:'DEMO PROJECT / CUSTOMER SUPPORT',title:'AI Customer Support Agent',description:'A structured support demonstration that classifies customer requests and applies business rules before routing them.',points:['Classifies order, refund and product questions','Applies order lookup and refund policy rules','Prevents duplicate support requests','Routes sensitive or uncertain cases for review']}
+const menuButton=document.querySelector('.menu-button');
+const nav=document.querySelector('.nav');
+if(menuButton&&nav){menuButton.addEventListener('click',()=>{const open=menuButton.getAttribute('aria-expanded')!=='true';menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close menu':'Open menu');nav.classList.toggle('open',open)});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','Open menu')}));}
+const year=document.querySelector('#year');if(year)year.textContent=new Date().getFullYear();
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealTargets=document.querySelectorAll('.section-kicker,.intro-grid,.solution-row,.project-card,.capability-grid,.about-grid,.process-steps article,.contact-content');
+if('IntersectionObserver'in window&&!reduceMotion){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12,rootMargin:'0px 0px -35px 0px'});revealTargets.forEach((el,i)=>{el.classList.add('reveal');if(el.classList.contains('solution-row'))el.style.setProperty('--delay',String((i%5)*65)+'ms');observer.observe(el)})}else{revealTargets.forEach(el=>el.classList.add('is-visible'))}
+const projects={
+ brightcare:{kicker:'DEMO PROJECT / VOICE AUTOMATION',title:'BrightCare AI Voice Receptionist',summary:'A clinic appointment workflow built to validate incoming requests, check availability and keep booking records consistent.',challenge:'A booking request needs more than a form submission. Patient details must be valid, clinic hours and slots must be checked, and duplicate requests should not create conflicting records.',features:['Validates patient name, email and phone details.','Checks clinic hours and appointment slot availability.','Prevents duplicate booking requests.','Stores confirmed, unavailable and duplicate outcomes in PostgreSQL.','Sends email notifications for booking outcomes.'],tools:['n8n','PostgreSQL','Webhooks','Gmail API']},
+ technova:{kicker:'DEMO PROJECT / RETRIEVAL-AUGMENTED GENERATION',title:'TechNova Knowledge-Base Assistant',summary:'A retrieval-augmented chatbot that answers store-policy questions using a curated knowledge base and a grounded fallback.',challenge:'Generic chatbots can guess when they do not know a business policy. This assistant retrieves relevant store information and gives a clear fallback when the answer is not available.',features:['Stores knowledge in a Supabase vector database.','Retrieves relevant policy content for each question.','Answers shipping, returns, warranty and payment questions.','Uses a clear fallback when the knowledge base does not contain an answer.'],tools:['n8n','Supabase','Vector Search','Embeddings','AI Agent']},
+ support:{kicker:'DEMO PROJECT / CUSTOMER SUPPORT AUTOMATION',title:'AI Customer Support Agent',summary:'A structured support workflow that classifies requests and applies order and refund rules before routing.',challenge:'Customer support requests need consistent handling. Order lookups require the right details, refund timelines depend on payment method, and uncertain cases should be escalated.',features:['Classifies order, refund and product enquiries.','Applies order lookup rules using Order ID and registered email.','Uses payment-method refund windows and structured policy checks.','Prevents duplicate support tickets.','Routes sensitive or uncertain requests for human review.'],tools:['n8n','Google Sheets','AI Classification','Workflow Logic']}
 };
-function openDetails(key){
-  const item=details[key];if(!item||!dialog)return;
-  kicker.textContent=item.kind;title.textContent=item.title;description.textContent=item.description;
-  points.replaceChildren(...item.points.map(text=>{
-    const row=document.createElement('div');row.className='dialog-point';
-    const mark=document.createElement('b');mark.textContent='✓';
-    const copy=document.createElement('span');copy.textContent=text;row.append(mark,copy);return row;
-  }));
-  dialog.showModal();
-}
-document.querySelectorAll('[data-detail]').forEach(link=>link.addEventListener('click',event=>{
-  event.preventDefault();openDetails(link.dataset.detail);
-}));
-document.querySelectorAll('[data-project]').forEach(card=>{
-  card.addEventListener('click',()=>openDetails(card.dataset.project));
-  card.addEventListener('keydown',event=>{
-    if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetails(card.dataset.project);}
-  });
-});
-const close=dialog?.querySelector('.dialog-close');
-if(close)close.addEventListener('click',()=>dialog.close());
-if(dialog)dialog.addEventListener('click',event=>{
-  if(event.target===dialog)dialog.close();
-});
-if(cta)cta.addEventListener('click',()=>{if(dialog)dialog.close();});
+const dialog=document.querySelector('#project-dialog');
+function openProject(key){const p=projects[key];if(!p||!dialog)return;document.querySelector('#dialog-kicker').textContent=p.kicker;document.querySelector('#dialog-title').textContent=p.title;document.querySelector('#dialog-summary').textContent=p.summary;document.querySelector('#dialog-challenge').textContent=p.challenge;const ul=document.querySelector('#dialog-features');ul.replaceChildren(...p.features.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));const tools=document.querySelector('#dialog-tools');tools.replaceChildren(...p.tools.map(t=>{const s=document.createElement('span');s.textContent=t;return s}));dialog.showModal();document.body.classList.add('dialog-open')}
+document.querySelectorAll('[data-project]').forEach(card=>{card.addEventListener('click',()=>openProject(card.dataset.project));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProject(card.dataset.project)}})});
+const closeButton=dialog?.querySelector('.dialog-close');if(closeButton)closeButton.addEventListener('click',()=>dialog.close());if(dialog){dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>document.body.classList.remove('dialog-open'))}
+const solutionDetails={automation:'Automation is designed around the actual process: triggers, validation, decisions, integrations, error handling and clear outcomes.',chatbot:'Knowledge assistants can retrieve approved business information, answer common questions and provide a safe fallback or human handoff.',voice:'Voice workflows can collect caller details, understand intent, check business rules and connect with booking or notification systems.',integration:'API integrations connect existing platforms, transform data and handle authentication, retries and unexpected responses.',systems:'Business systems organize leads and customer records, automate follow-ups and make operational information easier to act on.'};
+document.querySelectorAll('[data-solution]').forEach(row=>row.addEventListener('click',()=>{const key=row.dataset.solution;const note=solutionDetails[key];if(!note)return;const existing=row.querySelector('.solution-expanded');if(existing){existing.remove();row.classList.remove('expanded');return}document.querySelectorAll('.solution-expanded').forEach(el=>el.remove());document.querySelectorAll('.solution-row').forEach(el=>el.classList.remove('expanded'));const p=document.createElement('p');p.className='solution-expanded';p.textContent=note;p.style.cssText='grid-column:3/4;color:#d4deed;font-size:11px;line-height:1.8;margin:14px 0 0;padding:14px 0 0;border-top:1px solid #3c4b65';row.querySelector('.solution-main').append(p);row.classList.add('expanded')}));
